@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>FrameReview</title><style>
+<title>第一班车 · FrameReview</title>
+<meta name="description" content="在早一刻面包房的 25 秒短片里找出穿帮，对比两版关键帧，体验分镜审阅、分轨试听和双语字幕切换。"><style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#121416;--panel:#1c1f22;--line:#33373b;--muted:#a5abb3;--accent:#baf683;--ink:#f4f6f3;--blue:#9ac8ff;--pink:#ffad90}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}button,select,input,textarea{font:inherit;color:inherit}button,select,input{background:#202326;border:1px solid var(--line);border-radius:9px;min-height:38px;padding:7px 13px;max-width:100%}button,select,summary{cursor:pointer}button{transition:background .14s,border-color .14s;white-space:nowrap;font-weight:500}button:hover:not(:disabled),select:hover{background:#2e3337;border-color:#636970}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.primary{background:var(--accent);color:#162211;font-weight:650;border-color:transparent}button.primary:hover:not(:disabled){background:#d1ffa6}button.quiet{background:none;border-color:transparent;color:#c0c5ca}button.current{background:#383f44;color:white}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.025em;line-height:1.25}h2{font-size:20px}h3{font-size:15px}small,.dim{font-size:13px;color:var(--muted)}.mono,time{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}.ell{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.wrap{overflow-wrap:anywhere;white-space:pre-wrap}.outer{width:min(94%,1600px);margin:auto}
@@ -49,6 +50,49 @@ aside{padding:19px;border-left:1px solid var(--line);overflow:auto;min-width:0}a
 body #hero{padding:22px 0}#cutroom button{cursor:pointer}
 @media(max-width:1040px){#cutList{max-height:310px}#cutroom{grid-template-columns:minmax(0,1fr) 300px}#filmPanel{padding:12px 15px}#cutroom #filmNote{min-height:0}}
 @media(max-width:850px){#cutroom{display:block}#cutList{min-height:0;display:flex;flex:none;gap:5px;margin:10px 0}#cutList button{min-width:172px}#cutList .desc{display:none}#filmPanel{border:0;border-top:1px solid var(--line)}#cutLayers{gap:5px;padding:9px}#cutLayers button,#cutLayers select{padding:5px 8px}#cutControls{gap:6px;padding:9px}#cutControls time{font-size:10px}#cutLayers small{display:none}#cutroom #caption div+div{font-size:11px}#cutroom #caption{bottom:6%}#startcut span{width:46px;height:46px;font-size:19px}}
+</style><style>
+#tour{width:min(900px,94vw);max-height:94dvh;box-shadow:0 25px 110px #0009;background:#191c1e;border:1px solid #414445;overscroll-behavior:contain}
+body:has(#tour[open]){overflow:hidden}
+#tour::backdrop{background:#090b0de6;backdrop-filter:blur(12px)}
+#tourTop,#tourBottom{padding:clamp(20px,3.1vw,36px)}
+#tourTop{padding-bottom:23px}
+#tourTop .mono{display:flex;align-items:center;gap:9px;font-weight:600;font-size:12px;letter-spacing:.06em;color:var(--accent)}
+#tourTop svg{width:23px}
+#tour h2{font-size:clamp(23px,3.6vw,36px);line-height:1.3;letter-spacing:-.03em;margin:18px 0 6px}
+#tour p{color:#c5cacc;font-size:15px}
+#skipTour{padding:4px 8px;margin-right:-7px;min-height:32px;font-size:13px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#111}
+#pair figure{position:relative;margin:0;overflow:hidden}
+#pair img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+#pair figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:baseline;gap:10px;background:linear-gradient(transparent,#080908e6);padding:38px 20px 15px;font-weight:600;color:#fff}
+#pair .mono{color:var(--accent);letter-spacing:.07em}
+#tourBottom{padding-block:24px;gap:18px}
+#tourBottom strong{display:block;margin-bottom:4px;font-size:16px}
+#tourStart{font-size:15px;padding:12px 22px}
+#demoBar{padding-top:16px;gap:12px}
+#demoBar a,#demoBar button{color:var(--accent);text-decoration:none;font-size:13px;font-weight:550}
+#demoBar button{background:transparent;min-height:30px;padding:2px;border:0}
+#demoBar a:hover,#demoBar button:hover{text-decoration:underline}
+#demoBar a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#demoBar.done{background:#202b20;border:1px solid #41553b;border-radius:12px;padding:14px 18px;margin-top:18px}
+#demoBar.done small{color:#e6f5d9}
+@media(max-width:640px){
+ #tour h2{margin-top:12px}#tour p{font-size:14px}#tourTop{padding-bottom:17px}
+ #pair{grid-template-columns:1fr}#pair img{height:clamp(122px,22dvh,245px);aspect-ratio:auto}
+ #pair figcaption{padding:24px 16px 9px;font-size:13px}
+ #tourBottom{display:block;padding-block:17px}#tourStart{width:100%;margin-top:14px;padding:10px}
+ #tourBottom strong{font-size:15px}#tourTop .mono{font-size:11px;gap:7px}
+ #demoBar .grow{flex-basis:100%}#demoBar{gap:5px 16px}
+}
+@media(max-width:370px),(max-height:630px){
+ #tourTop,#tourBottom{padding:12px 14px}
+ #tourTop .mono{font-size:10px;letter-spacing:0;gap:4px}
+ #tourTop svg{width:17px}#tourTop .row{gap:5px}
+ #tour h2{margin-top:5px;font-size:21px}#tour p{font-size:13px}
+ #tourStart{margin-top:8px;padding:8px 13px}
+ #pair img{height:min(20dvh,160px);aspect-ratio:auto}
+ #pair figcaption{padding:18px 12px 6px}
+}
 </style></head>
 <body>
 <header><div class="outer row">
@@ -57,7 +101,11 @@ body #hero{padding:22px 0}#cutroom button{cursor:pointer}
 </div></header>
 <main class="outer">
 <div id="warning" class="notice" hidden></div>
-<div class="row" style="padding-top:16px"><small class="grow">Sample only · 试试 S04 的版本对比，或切换配乐、音效和字幕。意见保留在本机。</small><a style="color:#baf683" href="https://github.com/SheraSnow/frame-review">GitHub ↗</a></div><div id="hero" class="row">
+<div class="row" id="demoBar">
+<small class="grow" id="demoHint">虚构样例 · 试试 S04 的版本对比，或切换配乐、音效和字幕。意见仅保存在本机。</small>
+<button id="tourAgain">重看引导</button>
+<a id="demoRepo" href="https://github.com/SheraSnow/frame-review" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+</div><div id="hero" class="row">
 <div class="grow"><div class="eyebrow" id="round"></div><h1 id="title" class="wrap"></h1></div>
 <div id="meter"><div class="row"><span class="grow" id="work"></span><small id="count"></small></div><div id="bar"><i></i><i></i><i></i></div><small id="stats"></small></div>
 <button id="resume" class="primary">继续审阅　 →</button>
@@ -78,6 +126,21 @@ body #hero{padding:22px 0}#cutroom button{cursor:pointer}
 <div id="grid"></div>
 <footer class="row"><span id="savedMain" class="dim grow"></span><small>← → 切镜　·　Esc 返回　·　视频可暂停标注</small></footer>
 </main>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourStory">
+<div id="tourTop">
+<div class="row"><span class="mono grow"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3.2" d="M3 15V5h11m8 0h11v10M3 21v10h11m8 0h11V21"/><path d="M14 11l11 7-11 7Z" fill="currentColor"/></svg>FrameReview　/　第一班车</span><button class="quiet" id="skipTour">跳过引导 ×</button></div>
+<h2 id="tourTitle">这两镜，哪里接不上？</h2>
+<p id="tourStory">面包师把第一炉面包留给了早班车司机。仔细看看，从烤盘到纸袋，什么变了？</p>
+</div>
+<div id="pair">
+<figure><img id="bake" alt="烤盘上是带斜切口的圆面包"><figcaption><span class="mono">S03</span>第一炉出炉</figcaption></figure>
+<figure><img id="hand" alt="递给司机的纸袋里露出一只可颂"><figcaption><span class="mono">S04　/　V1</span>递给司机</figcaption></figure>
+</div>
+<div id="tourBottom" class="row">
+<div class="grow"><strong>第 4 镜已经改过一次了</strong><small>对照上轮意见和两版画面，决定通过或写下修改建议。</small></div>
+<button id="tourStart" class="primary" autofocus>开始审片　→</button>
+</div>
+</dialog>
 <dialog id="detail">
 <div class="top row"><span id="sid" class="mono"></span><h2 class="grow ell" id="shotTitle"></h2><span id="badge"></span><small class="mono" id="pos"></small><button class="quiet" id="close">关闭　×</button></div>
 <div class="desk">
@@ -218,6 +281,7 @@ function render(){
   $('grid').append(box)
  }
  $('finish').disabled=(!drafts.size)
+ updateDemo()
  auto()
 }
 function eventInfo(e){
@@ -336,7 +400,7 @@ function finish(){
  }
  const c=count()
  $('summary').textContent='通过 '+c.approved+'　需修改 '+c.changes+'　尚未审阅 '+(c.review+c.pending)
- $('help').textContent='将保存 '+drafts.size+' 条本机记录。'+(c.review+c.pending?'未审项仍然保留，稍后可以继续。':'')+'请把下载的 .md 文件交给制作者，或放进本项目的 reviews 文件夹后导入。意见只保存在本地，不会自动发送。'
+ $('help').textContent='将下载包含 '+drafts.size+' 条意见的 Markdown 文件。'+(c.review+c.pending?'未审项可以稍后继续。':'')+'这是体验样例，意见不会上传。'
  $('saveDialog').showModal()
 }
 function download(){
@@ -362,6 +426,8 @@ function download(){
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
  for(const [id,a] of drafts){a.downloaded=true;save(key(D.shots[id]),a)}
  undo=null;auto();$('saveDialog').close()
+ updateDemo()
+ if(!count().pending&&!count().review)$('demoRepo').focus()
  notice(count().review+count().pending?'已发起阶段保存，请检查下载':'审批完毕 · 已发起下载，请确认文件已保存')
 }
 $('title').textContent=D.title;document.title=D.title+' · FrameReview'
@@ -406,7 +472,34 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('beforeunload',e=>{if(edited){e.preventDefault();e.returnValue=''}})
 window.addEventListener('storage',e=>{if(e.key?.startsWith(store)&&!e.key.endsWith('resume'))warn('此项目在其他页面发生变化。请保存当前意见后再刷新，避免并行编辑。')})
+// Only the public bakery demo has a walkthrough. Keep its state apart from review drafts.
+const tour=$('tour'), seenKey='framereview.bakery.intro.1'
+const defaultHint=$('demoHint').textContent
+function updateDemo(){
+ const done=drafts.size>0 && shots.every(s=>!need(state(s))&&!get(s).editing)
+ const saved=done && [...drafts.values()].every(a=>a.downloaded)
+ $('demoBar').classList.toggle('done',done)
+ $('demoHint').textContent=saved?'审批完毕 · 请检查下载的意见文件。下方可播放 25 秒短片，切换声音和字幕。':
+   done?'本轮已审完 · 点击「完成审批并保存意见」下载记录，或播放下方短片检查声音和字幕。':defaultHint
+ $('demoRepo').textContent=done?'在 GitHub 获取 FrameReview ↗':'GitHub ↗'
+}
+function showTour(){
+ $('master').pause()
+ $('bake').src=D.shots.S03.versions[0].path
+ $('hand').src=D.shots.S04.versions[0].path
+ tour.showModal()
+ tour.scrollTop=0
+ try{localStorage.setItem(seenKey,'1')}catch{}
+}
+$('tourAgain').onclick=showTour
+$('skipTour').onclick=()=>tour.close()
+$('tourStart').onclick=()=>{
+ tour.close()
+ queue=shots.slice()
+ show(D.shots.S04)
+}
 render()
+if(!drafts.size&&!read(seenKey))showTour()
 
 ;(()=>{
  const film=D.film,cuts=film.cuts,player=$('master'),bar=$('seekcut'),list=$('cutList'),cap=$('caption'),lang=$('language')
