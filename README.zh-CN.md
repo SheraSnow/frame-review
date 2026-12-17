@@ -4,9 +4,9 @@
 
 把 AI 分镜、视频片段和粗剪放进同一张离线审阅看板。让 Agent 生成页面，也可以直接运行 Python 脚本。审阅人只需要浏览器。
 
-[**在线体验《第一班车》**](https://sherasnow.github.io/frame-review/) · [观看 42 秒演示](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/framereview-tour.mp4) · [下载 Skill](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/frame-review-1.1.0.zip)
+[**在线体验《第一班车》**](https://framereview.npcsbox.com/) · [观看 42 秒演示](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/framereview-tour.mp4) · [下载 Skill](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/frame-review-1.1.0.zip)
 
-[![FrameReview · 面包房短片](docs/media/cover.jpg)](https://sherasnow.github.io/frame-review/)
+[![FrameReview · 面包房短片](docs/media/cover.jpg)](https://framereview.npcsbox.com/)
 
 **Python 3.9+** · **仅用标准库** · **无需服务器、账号或 API Key** · **代码采用 MIT 许可**
 
@@ -16,7 +16,7 @@
 
 ![五个镜头按脚本排列，第三镜是圆面包，第四镜是可颂](docs/media/grid.jpg)
 
-在[演示看板](https://sherasnow.github.io/frame-review/)打开 **S04**。其他四镜已经通过，这一轮只要看改过的那张。上次提了什么意见，制作人改了什么，新旧画面可以并排看。
+在[演示看板](https://framereview.npcsbox.com/)点击「开始审片」，直接对比 **S04** 的两版画面。其他四镜已经通过，这一轮只要看改过的那张。上次提了什么意见，制作人改了什么，新旧画面可以并排看。
 
 ![第四镜新旧版本及上一轮意见](docs/media/compare.jpg)
 

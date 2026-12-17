@@ -4,9 +4,9 @@
 
 An offline review board for AI-generated storyboards, video shots and rough cuts. Ask your agent to build it, or run one Python script. Reviewers only need a browser.
 
-[**Try the bakery demo**](https://sherasnow.github.io/frame-review/) · [Watch the 42-second tour](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/framereview-tour.mp4) · [Download the skill](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/frame-review-1.1.0.zip)
+[**Try the bakery demo**](https://framereview.npcsbox.com/) · [Watch the 42-second tour](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/framereview-tour.mp4) · [Download the skill](https://github.com/SheraSnow/frame-review/releases/download/v1.1.0/frame-review-1.1.0.zip)
 
-[![FrameReview · Earlybird Bakery short film](docs/media/cover.jpg)](https://sherasnow.github.io/frame-review/)
+[![FrameReview · Earlybird Bakery short film](docs/media/cover.jpg)](https://framereview.npcsbox.com/)
 
 **Python 3.9+** · **Standard library only** · **No server or API key** · **MIT code**
 
@@ -16,7 +16,7 @@ A baker takes a round roll out of the oven. One shot later, the bus driver gets 
 
 ![Five keyframes shown in script order, including a bun in S03 and a croissant in S04](docs/media/grid.jpg)
 
-Open **S04** in the [demo](https://sherasnow.github.io/frame-review/). Four shots have already passed. Compare the original handoff with the new one, read the previous note, then decide whether the change worked.
+Choose **开始审片** (start review) in the [demo](https://framereview.npcsbox.com/) to open **S04**. Four shots have already passed. Compare the original handoff with the new one, read the previous note, then decide whether the change worked.
 
 ![Two versions of shot S04 and the original review note](docs/media/compare.jpg)
 
