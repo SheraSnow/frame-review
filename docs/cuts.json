@@ -1,0 +1,52 @@
+[
+  {
+    "id": "S01",
+    "start": 0,
+    "end": 5,
+    "zh": "天还没亮，街角先亮了一盏灯",
+    "en": "Before dawn, a light comes on.",
+    "note": "从街角的灯切进店内",
+    "in": 0.68,
+    "out": 3.833
+  },
+  {
+    "id": "S02",
+    "start": 5,
+    "end": 10,
+    "zh": "有人把清晨，揉进面团里",
+    "en": "A baker kneads the morning into dough.",
+    "note": "白袖和深绿围裙",
+    "in": 5.71,
+    "out": 8.57
+  },
+  {
+    "id": "S03",
+    "start": 10,
+    "end": 15,
+    "zh": "第一炉，总要留一个",
+    "en": "One roll from the first batch is set aside.",
+    "note": "记住面包上的斜切口",
+    "in": 11.04,
+    "out": 13.9
+  },
+  {
+    "id": "S04",
+    "start": 15,
+    "end": 20,
+    "zh": "留给那个，开第一班车的人",
+    "en": "For the driver of the first bus.",
+    "note": "纸袋里是上一镜刚出炉的面包。",
+    "in": 15.57,
+    "out": 18.43
+  },
+  {
+    "id": "S05",
+    "start": 20,
+    "end": 25,
+    "zh": "早一刻面包房，早安，赶早的人",
+    "en": "Earlybird Bakery. Good morning, early risers.",
+    "note": "用车窗与街道的暖光，呼应第一镜的橱窗。",
+    "in": 20.47,
+    "out": 23.799
+  }
+]

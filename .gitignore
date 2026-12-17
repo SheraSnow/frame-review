@@ -1,0 +1,21 @@
+# Local boards, reports, secrets and production outputs
+.DS_Store
+__pycache__/
+*.py[cod]
+.env*
+.venv/
+.review/
+.libtv/
+*.pem
+*.key
+node_modules/
+board/
+projects/
+production/
+dist/
+reviews/
+Review-*.md
+/review.html
+/media/
+tests/run-*/
+tests/film-*/

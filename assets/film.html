@@ -1,0 +1,148 @@
+#cutroom{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,29%);border-radius:16px;border:1px solid var(--line);overflow:hidden;margin:0 0 28px;background:#191c1f}
+#cutroom .maincut{min-width:0}
+#storyscreen{background:#060709;position:relative;aspect-ratio:16/9;container-type:inline-size;isolation:isolate;overflow:hidden}
+#storyscreen video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#storyscreen:fullscreen{width:100vw;height:100vh;display:grid;place-items:center}
+#storyscreen:fullscreen #caption{bottom:9vh;font-size:min(2.5vw,4.4vh)}
+#startcut{position:absolute;inset:0;border:0;background:linear-gradient(0deg,#04091550,transparent 42%);display:grid;place-items:center;width:100%}
+#startcut span{width:66px;height:66px;display:grid;place-items:center;background:var(--accent);color:#162211;border-radius:50%;padding-left:4px;font-size:25px;box-shadow:0 3px 30px #14210040}
+#startcut:hover span{transform:scale(1.06)}
+#caption{position:absolute;text-align:center;left:4%;right:4%;bottom:7.2%;pointer-events:none;text-shadow:0 1px 4px black,0 0 14px #000;font-weight:600;font-size:clamp(14px,2.55cqw,38px);line-height:1.48}
+#caption:before{content:"";background:linear-gradient(transparent,#050810aa);position:absolute;z-index:-1;inset:-125% -4.34% -6cqw}
+#caption div+div{font:500 .79em/1.4 Arial,sans-serif;color:#ebf4fe}
+#filmPanel{padding:18px 20px;display:flex;flex-direction:column;border-left:1px solid var(--line);min-width:0}
+#cutList{overflow:auto;min-height:180px;max-height:min(43vh,28vw);margin:14px -8px;flex:1}
+#cutList button{padding:11px 9px;display:block;width:100%;background:transparent;text-align:left;border-color:transparent;white-space:normal}
+#cutList button.current{background:#30372e;color:var(--accent);border-color:#46543b}
+#cutList button:hover{background:#303438}#cutList .row{flex-wrap:nowrap}
+#cutList small{font-size:12px}#cutList .desc{display:block;margin-top:4px;line-height:1.5;color:#c2c6cd}
+#filmPanel h3{font-size:17px}
+#cutControls{padding:11px 15px;gap:10px}
+#cutControls button,#cutLayers button,#cutLayers select{font-size:13px;min-height:32px;padding:5px 10px}
+#seekcut{padding:0;min-height:18px;accent-color:var(--accent);width:100%;min-width:56px;flex:1;cursor:pointer}
+#cutLayers{border-top:1px solid var(--line);padding:12px 15px;gap:8px}
+#cutLayers button[aria-pressed=true]{color:var(--accent);border-color:#58694c;background:#263022}
+#cutLayers button[aria-pressed=false]{text-decoration:line-through;color:#899199}
+#cutLayers button[aria-pressed=true]:before{content:'✓ ';font-size:11px}
+#filmNote{margin:8px 0 14px;min-height:37px}
+#cutFlag{margin:0 0 15px}
+#cutroom+div{scroll-margin-top:90px}
+body #hero{padding:22px 0}#cutroom button{cursor:pointer}
+@media(max-width:1040px){#cutList{max-height:310px}#cutroom{grid-template-columns:minmax(0,1fr) 300px}#filmPanel{padding:12px 15px}#cutroom #filmNote{min-height:0}}
+@media(max-width:850px){#cutroom{display:block}#cutList{min-height:0;display:flex;flex:none;gap:5px;margin:10px 0}#cutList button{min-width:172px}#cutList .desc{display:none}#filmPanel{border:0;border-top:1px solid var(--line)}#cutLayers{gap:5px;padding:9px}#cutLayers button,#cutLayers select{padding:5px 8px}#cutControls{gap:6px;padding:9px}#cutControls time{font-size:10px}#cutLayers small{display:none}#cutroom #caption div+div{font-size:11px}#cutroom #caption{bottom:6%}#startcut span{width:46px;height:46px;font-size:19px}}
+<!-- SLOT -->
+<div class="notice" hidden id="cutFlag"></div>
+<section id="cutroom" aria-label="全片审阅">
+<div class="maincut">
+<div id="storyscreen"><video id="master" playsinline preload="metadata"></video><button id="startcut" aria-label="播放全片"><span>▶</span></button><div id="caption" hidden></div></div>
+<div class="row" id="cutControls"><button id="playcut">播放</button><time id="cutTime">00:00</time><input aria-label="全片进度" type="range" id="seekcut" min="0" max="1" step=".001" value="0"><time id="duration"></time><button id="fullcut">全屏</button></div>
+<div class="row" id="cutLayers"><small>声音</small><span class="grow"></span><select aria-label="字幕" id="language"><option value="both">中英字幕</option><option value="zh">中文字幕</option><option value="en">英文字幕</option><option value="off">关闭字幕</option></select></div>
+</div>
+<div id="filmPanel"><div class="row"><h3 class="grow">故事线</h3><small class="mono" id="cutCount"></small></div>
+<div id="cutList"></div><small>本镜看点</small><div class="wrap" id="filmNote"></div><button class="primary" id="inspectCut">审阅当前镜头 →</button></div>
+</section>
+<!-- SLOT -->
+;(()=>{
+ const film=D.film,cuts=film.cuts,player=$('master'),bar=$('seekcut'),list=$('cutList'),cap=$('caption'),lang=$('language')
+ const noticeFilm=msg=>{$('cutFlag').hidden=false;$('cutFlag').textContent=msg}
+ function local(file){
+   if(!/^media\/[0-9a-f]{64}\.[a-z0-9]+$/.test(file.path))throw Error('媒体路径异常')
+   return file.path
+ }
+ const stale=cuts.filter(c=>V(D.shots[c.id]).n!==c.version)
+ if(stale.length)noticeFilm('全片未更新：'+stale.map(c=>c.id).join('、')+' 已有新版。请到下方审阅新镜头。')
+ const layers=$('cutLayers'),audio=[]
+ player.src=local(film.master)
+ if(film.poster)player.poster=local(film.poster)
+ lang.hidden=!cuts.some(c=>c.en||c.zh)
+ if(!cuts.some(c=>c.en)){lang.value='zh';lang.querySelector('[value=en]').remove();lang.querySelector('[value=both]').remove()}
+ if(!cuts.some(c=>c.zh)&&!lang.hidden){lang.value='en';lang.querySelector('[value=zh]').remove();lang.querySelector('[value=both]')?.remove()}
+ const names={voice:'旁白',music:'配乐',effects:'音效'}
+ for(const [id,file] of Object.entries(film.tracks)){
+   const a=new Audio();a.preload='auto';a.src=local(file);audio.push(a)
+   const toggle=btn(names[id],()=>{a.muted=!a.muted;toggle.setAttribute('aria-pressed',String(!a.muted));sync()})
+   toggle.dataset.track=id;toggle.setAttribute('aria-pressed','true');layers.insertBefore(toggle,layers.querySelector('span'))
+   a.onerror=()=>noticeFilm(names[id]+'未载入，请检查音轨。')
+ }
+ player.muted=audio.length>0
+ if(audio.length===0){const mute=btn('原声',()=>{player.muted=!player.muted;mute.setAttribute('aria-pressed',String(!player.muted))});mute.setAttribute('aria-pressed','true');layers.prepend(mute)}
+ if(!audio.length)layers.querySelector('small').hidden=true
+
+ let waiting=false,raf=0,which=-1,subIndex=-1
+ function sync(){
+   for(const a of audio){
+     if(player.paused||player.seeking||waiting||player.ended||a.duration<=player.currentTime){a.pause();continue}
+     if(a.seeking)continue
+     if(a.paused||Math.abs(a.currentTime-player.currentTime)>.085)a.currentTime=player.currentTime
+     if(a.paused)a.play().catch(e=>{if(e.name!=='AbortError'){player.pause();noticeFilm('浏览器暂停了音轨，请点播放重试。')}})
+   }
+ }
+ function jumpCut(i){player.currentTime=cuts[i].start;drawCut()}
+ function clock(t){return timestamp(Math.floor(1000*t)).slice(0,-4)}
+ cuts.forEach((c,i)=>{
+   const shot=D.shots[c.id],b=btn('',()=>jumpCut(i))
+   const line=text('span','','row')
+   line.append(text('span',c.id,'mono'),text('strong',shot.title,'grow ell'),text('small',clock(c.start),'mono'))
+   b.append(line,text('small',c.zh||c.en||c.note,'desc ell'));list.append(b)
+ })
+ function drawCut(){
+   const time=player.currentTime
+   const i=cuts.findIndex(c=>time<c.end)
+   const next=i===-1?cuts.length-1:i
+   if(which!==next){
+     if(which>=0)list.children[which].classList.remove('current')
+     which=next;const c=cuts[next],b=list.children[next];b.classList.add('current')
+     const r=b.getBoundingClientRect(),l=list.getBoundingClientRect()
+     if(r.top<l.top||r.bottom>l.bottom)list.scrollTop+=r.top-l.top-9
+     if(r.left<l.left||r.right>l.right)list.scrollLeft+=r.left-l.left
+     $('filmNote').textContent=c.note||c.zh||c.en||D.shots[c.id].title
+     $('cutCount').textContent=String(next+1).padStart(2,'0')+' / '+String(cuts.length).padStart(2,'0')
+     $('inspectCut').textContent='审阅 '+c.id+'　→'
+     $('inspectCut').disabled=V(D.shots[c.id]).n!==c.version
+   }
+   const c=cuts[which],index=time>=c.captionStart&&time<c.captionEnd?which:-1
+   if(index!==subIndex){
+     subIndex=index;cap.replaceChildren()
+     if(index>=0&&lang.value!=='off'){
+       if(c.zh&&lang.value!=='en')cap.append(text('div',c.zh))
+       if(c.en&&lang.value!=='zh')cap.append(text('div',c.en))
+     }
+     cap.hidden=!cap.childElementCount
+   }
+   $('cutTime').textContent=clock(time);bar.value=time
+ }
+ lang.onchange=()=>{subIndex=-2;drawCut()}
+ function tick(){drawCut();if(!player.paused)raf=requestAnimationFrame(tick)}
+ const toggle=()=>{if(!player.paused){player.pause();return}
+   if(player.ended)player.currentTime=0
+   waiting=false;player.play().catch(()=>noticeFilm('视频无法播放，请检查本地资源与浏览器编码支持。'));sync()
+ }
+ $('playcut').onclick=$('startcut').onclick=player.onclick=toggle
+ player.onloadedmetadata=()=>{
+   bar.max=player.duration;$('duration').textContent=clock(player.duration)
+   if(Math.abs(player.duration-cuts.at(-1).end)>.2)noticeFilm('全片时长与故事线不一致，请检查入出点。')
+   drawCut()
+ }
+ player.onerror=()=>noticeFilm('全片无法加载，仍可在下方逐镜审阅。')
+ player.onplay=()=>{$('playcut').textContent='暂停';$('startcut').hidden=true;cancelAnimationFrame(raf);tick()}
+ player.onpause=()=>{cancelAnimationFrame(raf);$('playcut').textContent='播放';sync();drawCut()}
+ player.onwaiting=()=>{waiting=true;sync()}
+ player.onplaying=()=>{waiting=false;sync()}
+ player.onseeking=sync;player.onseeked=()=>{waiting=false;drawCut();sync()}
+ player.ontimeupdate=()=>{drawCut();sync()}
+ player.onended=()=>{$('startcut').hidden=false;sync()}
+ bar.oninput=()=>{player.currentTime=+bar.value;drawCut()}
+ $('fullcut').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('storyscreen').requestFullscreen)$('storyscreen').requestFullscreen().catch(()=>noticeFilm('此浏览器不支持全屏。'));else noticeFilm('此浏览器不支持全屏。')}
+ $('inspectCut').onclick=()=>{
+   player.pause()
+   const c=cuts[which],s=D.shots[c.id]
+   queue=cuts.map(x=>D.shots[x.id]);show(s)
+   const v=clip,at=Math.max(0,player.currentTime-c.start+c.offset)
+   if(v)v.addEventListener('loadedmetadata',()=>{v.currentTime=Math.min(Math.max(0,v.duration-.04),at)},{once:true})
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('.card,#resume,#finish,#undo'))player.pause()},true)
+ document.addEventListener('keydown',e=>{
+  if(e.key===' '&&!document.querySelector('dialog[open]')&&!e.target.closest('input,select,textarea,button,video')){e.preventDefault();toggle()}
+ })
+ drawCut()
+})()

@@ -1,0 +1,4 @@
+interface:
+  display_name: "FrameReview"
+  short_description: "创建离线图片与视频审阅板，记录逐镜意见、时间点与版本变化"
+  default_prompt: "用 $frame-review 为这些图片和视频创建一个离线审阅看板。"

@@ -1,0 +1,367 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>FrameReview</title><style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#121416;--panel:#1c1f22;--line:#33373b;--muted:#a5abb3;--accent:#baf683;--ink:#f4f6f3;--blue:#9ac8ff;--pink:#ffad90}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}button,select,input,textarea{font:inherit;color:inherit}button,select,input{background:#202326;border:1px solid var(--line);border-radius:9px;min-height:38px;padding:7px 13px;max-width:100%}button,select,summary{cursor:pointer}button{transition:background .14s,border-color .14s;white-space:nowrap;font-weight:500}button:hover:not(:disabled),select:hover{background:#2e3337;border-color:#636970}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.primary{background:var(--accent);color:#162211;font-weight:650;border-color:transparent}button.primary:hover:not(:disabled){background:#d1ffa6}button.quiet{background:none;border-color:transparent;color:#c0c5ca}button.current{background:#383f44;color:white}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.025em;line-height:1.25}h2{font-size:20px}h3{font-size:15px}small,.dim{font-size:13px;color:var(--muted)}.mono,time{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:0}.ell{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.wrap{overflow-wrap:anywhere;white-space:pre-wrap}.outer{width:min(94%,1600px);margin:auto}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:#121416f5;backdrop-filter:blur(12px)}header .row{min-height:73px}#wordmark{font-size:20px;font-weight:700;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}#wordmark svg{width:32px}#local{padding-left:18px;border-left:1px solid #40464b;margin-left:10px;font-size:12px;color:var(--muted)}
+#hero{padding:36px 0 32px;gap:30px}.eyebrow{display:flex;align-items:center;color:var(--accent);font:600 12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.12em;margin-bottom:9px}
+#meter{min-width:min(320px,100%);flex:.55}#bar{display:flex;background:#363b40;height:6px;overflow:hidden;border-radius:5px;margin:10px 0}#bar i{background:var(--accent)}#bar i+i{background:var(--pink)}#bar i+i+i{background:var(--blue)}#resume{padding:11px 20px;border-radius:10px}#filters{padding-bottom:15px;gap:5px}#filters button{border-color:transparent;background:transparent;color:var(--muted);display:flex;align-items:center;gap:8px;padding:6px 11px}#filters button[aria-pressed=true]{background:#303539;border-color:#43494e;color:#fff}#filters button:hover{color:#fff}#filters b{font-size:12px;opacity:.8;font-weight:500}#controls{gap:9px}#search{width:152px}#chapter{max-width:155px}
+label.row{font-size:13px;cursor:pointer;gap:6px;color:#c6ccd2;padding:0 7px}input[type=checkbox]{min-height:auto;accent-color:var(--accent);margin:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:20px 18px;padding:10px 0 35px}
+.card{padding:0;display:block;overflow:hidden;border-radius:14px;text-align:left;background:var(--panel);position:relative;white-space:normal}button.card:hover:not(:disabled){border-color:#878e96;background:#24292c}.thumb{aspect-ratio:16/9;background:#0a0b0c;position:relative;display:grid;place-items:center;overflow:hidden}.thumb img,.thumb video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}.thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05061240,transparent 28%);pointer-events:none}
+.tag,.type{position:absolute;color:#fff;background:#0b0f15b8;backdrop-filter:blur(8px);border-radius:6px;padding:3px 8px;z-index:1}.tag{top:12px;left:12px}.type{right:12px;bottom:12px;line-height:20px}.type svg{vertical-align:-2px;margin-right:5px}.v{color:#c8d1db}.copy{padding:14px 15px;display:block}.copy strong{font-size:15px;font-weight:600}.sub{display:block;font-size:12px;color:#a9b0b8;margin-top:7px}.status{font-size:12px;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}.pending{color:#bdc2c8}.review{color:var(--blue)}.changes{color:var(--pink)}.approved{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:19px 0 35px}.notice{padding:12px 15px;border:1px solid #715034;color:#ffd0a8;background:#3c2b1d;border-radius:10px;margin:15px 0}.empty{text-align:center;padding:65px 12px;grid-column:1/-1}.empty h2{margin-bottom:12px}
+dialog{padding:0;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:18px;max-width:96vw}dialog::backdrop{background:#030506d6;backdrop-filter:blur(7px)}#detail{width:min(96vw,1660px);height:92vh;max-height:95dvh;overflow:hidden}#detail[open]{display:flex;flex-direction:column}.top{border-bottom:1px solid var(--line);padding:13px 20px;gap:12px}.top h2{font-size:17px}.desk{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28%,416px);min-height:0;flex:1}.workspace{display:flex;flex-direction:column;min-height:0;background:#101214}.toolbar{padding:12px 16px;min-height:60px}.toolbar button,.toolbar select{min-height:32px;padding:5px 10px;font-size:13px}.screens{flex:1;min-height:0;display:flex;padding:0 16px 15px;gap:12px}.pane{min-width:0;flex:1;display:flex;flex-direction:column}.pane small{padding-bottom:6px}.stage{flex:1;min-height:0;min-width:0;display:grid;place-items:center;background:#090a0c;border-radius:9px;overflow:auto;position:relative}.stage img,.stage video{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}.stage img{cursor:zoom-in}.stage.zoom{display:block}.stage.zoom img{position:static;width:auto;height:auto;cursor:zoom-out}.stage p{text-align:center;padding:20px}.scrub{padding:0 16px 16px}.scrub button{min-height:32px;padding:4px 9px}
+aside{padding:19px;border-left:1px solid var(--line);overflow:auto;min-width:0}aside section{margin:15px 0 20px}textarea{display:block;resize:vertical;width:100%;min-height:116px;border:1px solid #3e4449;background:#15181b;padding:12px;border-radius:10px;line-height:1.65;margin:9px 0}#previous,.historyRow{padding:12px;background:#23292f;border-radius:10px;border:1px solid #374552;margin:10px 0}.historyRow{background:#181b1f;border-color:var(--line)}#previous h3{color:var(--blue)}.msg{margin:5px 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{padding:10px}#reject{border-color:#78523f;color:#ffd6c0;background:#392921}#reject:hover{background:#493023}.mark{display:flex;gap:6px;align-items:center;margin:7px 0}.mark input{width:0;min-width:0;flex:1;font-size:13px;padding:7px}.mark button,.jump{color:var(--blue);padding:4px 7px;min-height:30px;font-size:12px}.bottom{border-top:1px solid var(--line);padding:12px 20px}summary{padding:7px 0;color:var(--muted)}#saveDialog{padding:26px;width:520px}#saveDialog p{margin:15px 0}.saveStats{padding:15px 0;border-block:1px solid var(--line)}.warning{color:var(--pink);font-size:13px;margin-top:8px}#toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:28px;padding:12px 22px;font-weight:600;border-radius:10px;background:#e6f5d8;color:#17331b;max-width:90%;pointer-events:none}#detail #toast{position:absolute}body:has(dialog[open]){overflow:hidden} @media(min-width:1061px){#filters{position:sticky;top:74px;z-index:3;padding-top:10px;background:var(--bg)}}[hidden]{display:none!important}
+@media(min-width:1550px){#grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1060px){#controls{width:100%;margin-top:8px}#meter{min-width:230px}#hero{gap:16px}}
+@media(max-width:800px){#detail{height:96dvh;width:98vw;max-width:98vw;overflow:auto}.desk{display:block;flex:none}.workspace{min-height:0}.stage{min-height:clamp(175px,33vh,360px)}.screens.two{flex-direction:column}.two .stage{min-height:180px}.top{position:sticky;top:0;z-index:3;background:#1c1f22}.bottom{position:sticky;bottom:0;background:#1c1f22;z-index:2}aside{overflow:visible;border-left:none}.top,.bottom{padding:10px}.bottom #saved{display:none}#local{display:none}#hero{padding:22px 0}#hero>.grow,#meter{flex:auto;width:100%}#filters{gap:5px}#filters button{padding:6px 8px}header .row{padding:10px 0;min-height:auto;gap:7px}#wordmark{font-size:17px}header button{padding:7px 9px;font-size:13px}.outer{width:92%}#controls{gap:4px}#controls input[type=search]{width:127px}#chapter{max-width:116px}#pos{display:none}.top h2{width:100px}.toolbar{padding:8px}.toolbar #hint{display:none}#saveDialog{padding:18px}}
+@media(max-width:450px){#wordmark{width:100%}header .grow{display:none}#resume{width:100%}.bottom button{font-size:13px;min-height:32px;padding:5px 10px}.row.top{gap:7px}}
+</style></head>
+<body>
+<header><div class="outer row">
+<div id="wordmark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path stroke="#baf683" stroke-width="3.2" d="M3 15V5h11m8 0h11v10M3 21v10h11m8 0h11V21"/><path d="M14 11l11 7-11 7Z" fill="#baf683"/></svg>FrameReview</div><span id="local">离线审阅</span><div class="grow"></div>
+<button id="undo" class="quiet" disabled>撤销上一步</button><button id="finish" class="primary">完成审批并保存意见</button>
+</div></header>
+<main class="outer">
+<div id="warning" class="notice" hidden></div>
+<div id="hero" class="row">
+<div class="grow"><div class="eyebrow" id="round"></div><h1 id="title" class="wrap"></h1></div>
+<div id="meter"><div class="row"><span class="grow" id="work"></span><small id="count"></small></div><div id="bar"><i></i><i></i><i></i></div><small id="stats"></small></div>
+<button id="resume" class="primary">继续审阅　 →</button>
+</div>
+<div class="row" id="filters"><div class="row" id="tabs"></div><div class="grow"></div>
+<div id="controls" class="row"><label class="row"><input type="checkbox" id="changed">本轮更新</label><select id="chapter" aria-label="章节"><option value="">全部章节</option></select><input type="search" id="search" placeholder="搜索镜号或名称" aria-label="搜索镜号或名称"></div></div>
+<div id="grid"></div>
+<footer class="row"><span id="savedMain" class="dim grow"></span><small>← → 切镜　·　Esc 返回　·　视频可暂停标注</small></footer>
+</main>
+<dialog id="detail">
+<div class="top row"><span id="sid" class="mono"></span><h2 class="grow ell" id="shotTitle"></h2><span id="badge"></span><small class="mono" id="pos"></small><button class="quiet" id="close">关闭　×</button></div>
+<div class="desk">
+<div class="workspace">
+<div class="row toolbar"><select id="versions" aria-label="对比版本"></select><button id="compare"></button><div class="grow"></div><small id="hint"></small></div>
+<div class="screens" id="screens"></div>
+<div class="scrub row" hidden id="scrub"><time id="clock"></time><div class="grow"></div><button id="stamp">＋ 时间批注</button></div>
+</div>
+<aside>
+<div id="previous"></div>
+<div class="row"><h3 class="grow">本轮意见</h3><button class="quiet" id="reopen">重新打开</button></div>
+<textarea id="notes" maxlength="4000" placeholder="说明需要修改或保留的部分…" aria-label="本轮意见"></textarea>
+<div id="marks"></div><button class="quiet" id="discard" hidden>撤销本条草稿</button><div id="error" class="warning" role="alert"></div>
+<div class="actions"><button id="reject">需要修改</button><button class="primary" id="pass">✓ 通过</button></div>
+<small id="lastAction"></small>
+<details id="history"><summary></summary><div id="historyRows"></div></details>
+</aside>
+</div>
+<div class="row bottom"><button id="prev">← 上一镜</button><button id="next">下一镜 →</button><div class="grow"></div><small id="saved"></small><button class="quiet" id="undo2">撤销上一步</button></div>
+</dialog>
+<dialog id="saveDialog"><h2>完成审批并保存意见</h2><p class="saveStats" id="summary"></p><p id="help"></p><div class="row"><button id="cancel">返回审阅</button><div class="grow"></div><button class="primary" id="download">保存意见文件 ↓</button></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script type="application/json" id="data">__PROJECT_DATA__</script>
+<script>'use strict'
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id)
+const shots=Object.values(D.shots),V=s=>s.versions.at(-1),last=v=>v.events.at(-1),tag=v=>last(v)?.key||''
+const labels={pending:'待审阅',review:'待复审',changes:'需修改',approved:'已通过'}
+const fresh=s=>V(s).n>1?'review':'pending',need=t=>['pending','review'].includes(t)
+const store='frame-review.1.'+D.project+'.',key=s=>store+s.id+'.'+V(s).n+'.'+V(s).sha
+const drafts=new Map(),clone=x=>JSON.parse(JSON.stringify(x))
+let offline=false,edited=false,stale=0,timer,active=null,compare=false,queue=[],filtered=[],filter='todo',clip=null,undo=null,chosen=0
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n}
+const btn=(t,fn,cls)=>{const b=text('button',t,cls);b.onclick=fn;return b}
+function warn(msg){$('warning').textContent=msg;$('warning').hidden=false}
+function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{offline=true;return null}}
+function save(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch{offline=true;warn('浏览器未允许本地保存。关闭前请下载意见文件。')}}
+function notice(t){const el=$('toast');clearTimeout(timer);($('detail').open?$('detail'):document.body).append(el);el.textContent=t;el.hidden=false;timer=setTimeout(()=>el.hidden=true,2900)}
+const disputed=new Set()
+for(const batch of Object.values(D.imports)){
+ for(const [id,reason] of batch.conflicts)if(reason==='决定冲突')disputed.add(id)
+ for(const id of batch.accepted||[])disputed.delete(id)
+}
+if(disputed.size)warn('有分歧的镜头：'+[...disputed].join('、')+'。请从全部镜头中重新确认决定，并保存新意见。')
+let resumeId=read(store+'resume')
+function original(s){
+ const v=V(s),e=last(v)
+ return {state:e?.state||fresh(s),text:e?.text||'',marks:clone(e?.marks||[]),key:e?.key||'',parents:[],editing:false,downloaded:false}
+}
+for(const s of shots){
+ const a=read(key(s)),base=original(s)
+ if(!a||a.key===base.key||!Array.isArray(a.parents)||!Array.isArray(a.marks)||!Object.hasOwn(labels,a.state))continue
+ if(a.parents?.includes(base.key)||(!base.key&&a.root===''))drafts.set(s.id,a)
+ else if(!V(s).events.some(e=>e.key===a.key))stale++
+}
+if(offline)warn('本地存储不可用，草稿仅在本页有效。请在关闭前保存意见。')
+if(stale)warn('发现与项目决定冲突的本地草稿，已优先显示项目记录。请核对历史与已下载的文件。')
+function get(s){return drafts.get(s.id)||original(s)}
+function state(s){return get(s).state}
+function count(){let c={pending:0,review:0,changes:0,approved:0};for(const s of shots)c[state(s)]++;return c}
+function badge(t){let b=text('span','','status '+t);b.append(text('i','','dot'),labels[t]);return b}
+function auto(){
+ const n=Array.from(drafts.values()).filter(x=>!x.downloaded).length
+ edited=n>0
+ const msg=offline?'仅保存在此页面，请下载意见':n?'本机草稿已保存 · '+n+' 项未下载':drafts.size?'已发起下载，请确认文件已保存':'意见自动保存在本机浏览器'
+ $('saved').textContent=$('savedMain').textContent=msg
+ $('undo').disabled=$('undo2').disabled=!undo
+}
+function record(s,a){
+ drafts.set(s.id,a);save(key(s),a);auto()
+}
+function patch(s,fields){
+ const old=get(s)
+ const parents=old.key&&(old.downloaded||!drafts.has(s.id))?[...old.parents,old.key]:old.parents
+ const a={...old,...fields,root:old.root??tag(V(s)),key:uid(),parents,downloaded:false}
+ record(s,a)
+}
+function remember(s){resumeId=s?.id||'';save(store+'resume',resumeId)}
+function changed(s){return V(s).round===D.round}
+function ordered(){
+ let word=$('search').value.trim().toLowerCase(),chapter=$('chapter').value
+ return shots.filter(s=>(!word||(s.id+' '+s.title).toLowerCase().includes(word))&&(!chapter||chapter===s.chapter)&&(!$('changed').checked||changed(s)))
+}
+function reset(){filter='all';$('chapter').value='';$('changed').checked=false;$('search').value='';render()}
+function timestamp(ms){let n=Math.floor(ms/1000);return [Math.floor(n/60),n%60].map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(ms%1000).padStart(3,'0')}
+const observer=new IntersectionObserver(entries=>{for(let ent of entries){const el=ent.target
+ if(ent.isIntersecting&&!el.getAttribute('src')){el.src=el.dataset.src;el.preload='metadata'}
+ if(!ent.isIntersecting&&el.getAttribute('src')){el.removeAttribute('src');el.load()}
+}},{rootMargin:'250px'})
+function media(v,thumb=false){
+ const movie=v.kind==='video',el=document.createElement(movie?'video':'img')
+ if(!/^media\/[a-f0-9]{64}\.[a-z0-9]+$/.test(v.path))throw Error('素材路径异常')
+ el.addEventListener('error',()=>{if(el.getAttribute('src')){el.hidden=true;el.parentNode?.append(text('p','无法预览 · 检查素材或编码','dim'))}})
+ if(movie){
+  el.playsInline=true;el.muted=thumb;el.controls=!thumb;el.preload='metadata'
+  if(thumb){el.dataset.src=v.path;el.onloadedmetadata=()=>{el.hidden=false;if(isFinite(el.duration))el.currentTime=Math.min(.25,el.duration/4)}
+  observer.observe(el)}else el.src=v.path
+ }else{el.alt=v.name;el.loading=thumb?'lazy':'eager';el.src=v.path}
+ return el
+}
+function card(s){
+ const a=get(s),v=V(s),node=btn('',()=>openShot(s),'card')
+ const thumb=text('span','','thumb'),copy=text('span','','copy'),title=text('span','','row')
+ thumb.append(media(v,true),text('span',s.id+'  /  v'+v.n,'mono tag'))
+ if(v.kind==='video')thumb.append(text('span','▶  VIDEO','mono type'))
+ title.append(text('strong',s.title,'grow ell'),badge(a.state))
+ const sub=[disputed.has(s.id)?'意见冲突':'',s.chapter,a.editing?'草稿待确认':a.marks.length?a.marks.length+' 条时间批注':'',a.text||v.change||(v.n>1?'查看版本对比':v.name)].filter(Boolean)
+ copy.append(title,text('span',sub.join('  ·  '),'sub ell'));node.append(thumb,copy)
+ node.dataset.id=s.id;return node
+}
+function render(){
+ const c=count(),n=shots.length,work=c.pending+c.review
+ $('round').textContent='ROUND  '+String(D.round).padStart(2,'0')+'    /    '+n+' SHOTS'
+ $('work').textContent=work?'还有 '+work+' 项待你审阅':n?'本轮审阅完成':'等待添加素材'
+ $('count').textContent=c.approved+' / '+n+' 通过'
+ $('stats').textContent='已通过 '+c.approved+'　需修改 '+c.changes+'　待复审 '+c.review
+ ;[c.approved,c.changes,c.review].forEach((v,i)=>$('bar').children[i].style.width=(n?v/n*100:0)+'%')
+ const pool=ordered()
+ const match=(s,t)=>t==='all'||(t==='todo'?need(state(s)):state(s)===t)
+ const tabs=['todo','pending','review','changes','approved','all']
+ $('tabs').replaceChildren(...tabs.map(t=>{
+  let b=btn('',()=>{filter=t;render()})
+  b.setAttribute('aria-pressed',filter===t);b.dataset.filter=t
+  if(labels[t])b.append(text('i','','dot '+t))
+  b.append(labels[t]||(t==='todo'?'待我审阅':'全部'),text('b',pool.filter(s=>match(s,t)).length))
+  return b
+ }))
+ filtered=pool.filter(s=>match(s,filter))
+ $('resume').textContent=work?(resumeId?'继续审阅　→':'开始审阅　→'):'查看全部　→'
+ $('resume').disabled=!n
+ observer.disconnect()
+ $('grid').replaceChildren(...filtered.map(card))
+ if(!filtered.length){
+  let box=text('section','','empty')
+  box.append(text('h2',!n?'还没有素材':!work&&filter==='todo'?'本轮已看完':'当前筛选下没有镜头'))
+  if(n)box.append(btn('查看全部镜头',reset))
+  else box.append(text('small','请通过 review.py add 添加图片或视频，然后刷新。'))
+  $('grid').append(box)
+ }
+ $('finish').disabled=(!drafts.size)
+ auto()
+}
+function eventInfo(e){
+ const d=text('div','','msg wrap')
+ if(!e)return text('p','尚无审批意见','dim')
+ d.append(badge(e.state))
+ if(e.text)d.append(text('p',e.text))
+ for(const m of e.marks)d.append(text('p',timestamp(m.ms)+'　'+m.text,'dim'))
+ return d
+}
+function pane(v,name,current){
+ const div=text('div','','pane'),stage=text('div','','stage'),m=media(v)
+ div.append(text('small',name+'  /  v'+v.n+'　'+v.name,'ell'),stage);stage.append(m)
+ if(v.kind==='image')m.onclick=()=>stage.classList.toggle('zoom')
+ if(current&&v.kind==='video'){clip=m
+   const now=()=>{if(clip===m)$('clock').textContent=timestamp(Math.round(m.currentTime*1000))}
+   m.ontimeupdate=m.onseeked=m.onpause=now;now()
+ }
+ return div
+}
+function screens(s){
+ const v=V(s),items=s.versions,prev=items[chosen],oldTime=clip?.currentTime
+ if(clip)clip.pause()
+ clip=null
+ const div=$('screens');div.querySelectorAll('video').forEach(x=>x.pause());div.replaceChildren()
+ div.classList.toggle('two',compare)
+ if(compare)div.append(pane(prev,'对照',false))
+ div.append(pane(v,'当前',true))
+ if(oldTime&&clip)clip.currentTime=oldTime
+ $('compare').textContent=compare?'只看当前':'对比旧版'
+ $('compare').hidden=$('versions').hidden=v.n===1
+ $('scrub').hidden=!clip
+ $('hint').textContent=clip?'暂停后可记时间点':'点击图片查看原尺寸'
+ $('previous').hidden=v.n===1
+ if(v.n>1){
+  $('previous').replaceChildren(text('h3','对照意见  /  v'+prev.n),eventInfo(last(prev)),text('h3','当前版本修改说明'),text('div',v.change,'wrap'))
+ }
+}
+function drawHistory(s){
+ const h=$('historyRows');h.replaceChildren()
+ for(const v of s.versions.slice().reverse()){
+  const row=text('div','','historyRow')
+  row.append(text('strong','v'+v.n+' · 第 '+v.round+' 轮'))
+  if(v.change)row.append(text('p',v.change,'wrap'))
+  for(const e of v.events.slice().reverse()){row.append(text('small',new Date(e.at).toLocaleString()),eventInfo(e))}
+  if(v.n<V(s).n)row.append(btn('对照这一版',()=>{chosen=v.n-1;compare=true;$('versions').value=chosen;screens(s);document.querySelector('aside').scrollTop=0},'jump'))
+  h.append(row)
+ }
+ $('history').hidden=s.versions.length===1&&!V(s).events.length
+ $('history').querySelector('summary').textContent='版本与审批记录 · '+s.versions.length+' 版'
+}
+function badgeUpdate(){
+ $('discard').hidden=!get(active).editing
+ const a=get(active)
+ $('badge').replaceChildren(badge(a.state))
+ $('reopen').hidden=need(a.state)
+ $('error').textContent=''
+ $('lastAction').textContent=a.editing?'草稿待确认，请选择通过或需要修改':'决定后自动进入下一项'
+}
+function draft(){
+ if(!active)return
+ const v=get(active);const prior=v.editing?v.prior:{text:v.text,marks:v.marks,state:v.state};patch(active,{prior,state:fresh(active),text:$('notes').value,marks:Array.from($('marks').children,n=>({ms:Number(n.dataset.ms),text:n.querySelector('input').value})),editing:true})
+ badgeUpdate()
+}
+function mark(m,focus=false){
+ const node=text('div','','mark');node.dataset.ms=m.ms
+ const input=document.createElement('input');input.maxLength=1000;input.placeholder='这一刻需要调整什么？';input.value=m.text;input.oninput=draft
+ node.append(btn(timestamp(m.ms),()=>{if(clip){clip.pause();clip.currentTime=m.ms/1000}},'jump'),input,btn('×',()=>{node.remove();draft()},'quiet'))
+ $('marks').append(node);if(focus){input.focus();draft()}
+}
+function show(s){
+ const panel=$('detail')
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0;document.querySelector('aside').scrollTop=0
+ document.querySelectorAll('.stage video').forEach(x=>x.pause())
+ clip=null;active=s;remember(s)
+ const v=V(s),a=get(s),i=queue.indexOf(s)
+ $('shotTitle').textContent=s.title;$('sid').textContent=s.id+' / v'+v.n
+ $('pos').textContent=(i+1)+' / '+queue.length
+ $('prev').disabled=i===0;$('next').disabled=i===queue.length-1
+ $('versions').replaceChildren(...s.versions.slice(0,-1).map((ver,n)=>new Option('对照 v'+ver.n,n)))
+ chosen=v.n-2;compare=v.n>1;$('versions').value=chosen
+ $('notes').value=a.text;$('marks').replaceChildren();a.marks.forEach(m=>mark(m))
+ $('history').open=false
+ drawHistory(s);screens(s);badgeUpdate()
+ panel.focus()
+}
+function openShot(s){queue=filtered.slice();show(s)}
+function close(){if($('detail').open)$('detail').close();document.querySelectorAll('.stage video').forEach(m=>m.pause())
+ $('screens').replaceChildren();active=null;clip=null;render()}
+function action(status){
+ if(!active)return
+ const s=active,a=get(s),i=queue.indexOf(s)
+ if(a.marks.some(m=>!m.text.trim())){$('error').textContent='请补充时间批注或删除空白标记。';return}
+ if(status==='changes'&&!a.text.trim()&&!a.marks.length){$('error').textContent='请先写下修改意见。';$('notes').focus();return}
+ if(status==='approved'&&a.state==='changes'&&!confirm('保留之前的意见并将当前版本改为通过？'))return
+ undo={s,a:clone(a)}
+ patch(s,{state:status,editing:false})
+ if(need(status)){badgeUpdate();return}
+ const next=queue.slice(i+1).concat(queue.slice(0,i)).find(x=>need(state(x)))
+ if(next){show(next);notice(s.id+'　'+labels[status])}
+ else{remember(null);close();notice(s.id+'　'+labels[status]+' · 当前队列已审完')}
+}
+function rollBack(){
+ if(!undo)return
+ const {s,a}=undo;undo=null
+ patch(s,{state:a.state,text:a.text,marks:a.marks,editing:a.editing})
+ if(!queue.includes(s))queue=[s]
+ show(s);notice('已撤销，回到 '+s.id)
+}
+function finish(){
+ const pending=shots.filter(s=>get(s).editing)
+ if(pending.length){
+  filter='todo';$('search').value='';$('chapter').value='';$('changed').checked=false;render();openShot(pending[0])
+  $('error').textContent='还有 '+pending.length+' 条草稿没有选择审批结果。请确认或撤销本条草稿。';return
+ }
+ const c=count()
+ $('summary').textContent='通过 '+c.approved+'　需修改 '+c.changes+'　尚未审阅 '+(c.review+c.pending)
+ $('help').textContent='将保存 '+drafts.size+' 条本机记录。'+(c.review+c.pending?'未审项仍然保留，稍后可以继续。':'')+'请把下载的 .md 文件交给制作者，或放进本项目的 reviews 文件夹后导入。意见只保存在本地，不会自动发送。'
+ $('saveDialog').showModal()
+}
+function download(){
+ const items=shots.filter(s=>drafts.has(s.id)).map(s=>{
+  const a=get(s),v=V(s)
+  return {id:s.id,version:v.n,sha:v.sha,state:a.state,text:a.text,marks:a.marks,key:a.key,parents:a.parents}
+ })
+ const packet={schema:1,project:D.project,batch:uid(),round:D.round,items}
+ let md='# FrameReview · 第 '+D.round+' 轮审批意见\n\n'
+ const plain=str=>'    '+str.replace(/\r?\n/g,'\n    ')+'\n'
+ md+=plain(D.title)+'\n'
+ for(const row of items){
+   md+='## '+row.id+' · v'+row.version+' · '+labels[row.state]+'\n\n'+plain(D.shots[row.id].title)
+   if(row.text)md+=plain(row.text)
+   for(const m of row.marks)md+=plain(timestamp(m.ms)+'  '+m.text)
+   md+='\n'
+ }
+ md+='---\n\n以下为导入数据，请从看板修改意见并重新保存。\n\n~~~frame-review\n'+JSON.stringify(packet).replaceAll('<','\\u003c').replaceAll('>','\\u003e')+'\n~~~'
+ const blob=new Blob([md],{type:'text/markdown;charset=utf-8'})
+ if(blob.size>16*1024*1024){$('help').textContent='记录过大，请减少单条备注长度。';return}
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(blob);link.download='Review-'+D.project.slice(0,7)+'-R'+D.round+'-'+packet.batch.slice(0,8)+'.md'
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ for(const [id,a] of drafts){a.downloaded=true;save(key(D.shots[id]),a)}
+ undo=null;auto();$('saveDialog').close()
+ notice(count().review+count().pending?'已发起阶段保存，请检查下载':'审批完毕 · 已发起下载，请确认文件已保存')
+}
+$('title').textContent=D.title;document.title=D.title+' · FrameReview'
+const chapters=Array.from(new Set(shots.map(s=>s.chapter).filter(Boolean)))
+for(const c of chapters)$('chapter').add(new Option(c,c))
+$('chapter').hidden=!chapters.length
+$('changed').parentElement.hidden=D.round===1
+if(!shots.some(s=>need(state(s))))filter='all'
+$('chapter').onchange=$('changed').onchange=$('search').oninput=render
+$('resume').onclick=()=>{
+ const pending=ordered().filter(s=>need(state(s)))
+ if(!pending.length){
+  if(shots.some(s=>need(state(s)))){notice('此筛选范围已审完。清除筛选后可继续。');return}
+  reset();return
+ }
+ filter='todo';render()
+ openShot(pending.find(s=>s.id===resumeId)||pending[0])
+}
+$('pass').onclick=()=>action('approved')
+$('reject').onclick=()=>action('changes')
+$('reopen').onclick=()=>action(fresh(active))
+$('undo').onclick=$('undo2').onclick=rollBack
+$('discard').onclick=()=>{if(!confirm('恢复到开始编辑前的决定？'))return;const prior=get(active).prior||original(active);patch(active,{...prior,editing:false,prior:null});show(active)}
+$('notes').oninput=draft
+$('stamp').onclick=()=>{
+ if(!clip||!clip.readyState){$('error').textContent='视频尚未加载完成。';return}
+ if(get(active).marks.length>=200)return
+ clip.pause();mark({ms:Math.round(clip.currentTime*1000),text:''},true)
+}
+$('prev').onclick=()=>show(queue[queue.indexOf(active)-1])
+$('next').onclick=()=>show(queue[queue.indexOf(active)+1])
+$('versions').onchange=()=>{chosen=Number($('versions').value);compare=true;screens(active)}
+$('compare').onclick=()=>{compare=!compare;screens(active)}
+$('close').onclick=close
+$('detail').oncancel=e=>{e.preventDefault();close()}
+$('finish').onclick=finish;$('cancel').onclick=()=>$('saveDialog').close()
+$('download').onclick=download
+document.addEventListener('keydown',e=>{
+ if(!active||e.target.closest('input,textarea,select,video'))return
+ if(e.key==='ArrowLeft')$('prev').click()
+ if(e.key==='ArrowRight')$('next').click()
+})
+window.addEventListener('beforeunload',e=>{if(edited){e.preventDefault();e.returnValue=''}})
+window.addEventListener('storage',e=>{if(e.key?.startsWith(store)&&!e.key.endsWith('resume'))warn('此项目在其他页面发生变化。请保存当前意见后再刷新，避免并行编辑。')})
+render()
+</script></body></html>
